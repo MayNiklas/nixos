@@ -32,7 +32,6 @@ in
         root = {
           # Get UUID from blkid /dev/sda2
           device = "/dev/disk/by-uuid/${cfg.uuid}";
-          preLVM = true;
           allowDiscards = true;
         };
       };
