@@ -79,9 +79,6 @@
       tmux.enable = true;
       vim.enable = true;
       vscode.enable = true;
-      kanshi.enable = true;
-      mako.enable = true;
-      wlsunset.enable = true;
       wofi.enable = true;
       zellij.enable = true;
       zsh.enable = true;

@@ -11,6 +11,24 @@ let
     export WLR_DRM_NO_MODIFIERS=1
     dbus-launch --sh-syntax --exit-with-session ${pkgs.sway}/bin/sway
   '';
+  screenshot = pkgs.writeShellScript "sway-screenshot" ''
+    set -euo pipefail
+
+    capture_args=()
+    if [[ "$1" != full ]]; then
+      region=$(${pkgs.slurp}/bin/slurp) || exit 0
+      [[ -n "$region" ]] || exit 0
+      capture_args=(-g "$region")
+    fi
+
+    if [[ "$1" == clipboard ]]; then
+      ${pkgs.grim}/bin/grim "''${capture_args[@]}" - | ${pkgs.wl-clipboard}/bin/wl-copy --type image/png
+    else
+      directory="$HOME/Pictures/Screenshots"
+      mkdir -p "$directory"
+      ${pkgs.grim}/bin/grim "''${capture_args[@]}" "$directory/Screenshot-$(date +'%Y-%m-%d_%H-%M-%S').png"
+    fi
+  '';
 in
 {
 
@@ -30,7 +48,11 @@ in
 
     mayniklas = {
       programs = {
+        kanshi.enable = mkDefault true;
+        mako.enable = mkDefault true;
         waybar.enable = true;
+        wlsunset.enable = mkDefault true;
+        wofi.enable = mkDefault true;
       };
     };
 
@@ -72,7 +94,7 @@ in
         modifier = "Mod4";
 
         terminal = "${pkgs.foot}/bin/foot";
-        menu = "${pkgs.wofi}/bin/wofi --show run";
+        menu = "${pkgs.wofi}/bin/wofi --show drun";
 
         # Status bar(s)
         bars = [ { command = "${pkgs.waybar}/bin/waybar"; } ];
@@ -87,14 +109,11 @@ in
             # general keybindings not specific to laptop or desktop
             (lib.optionalAttrs true {
               # take screenshot of whole screen
-              "Print" =
-                "exec ${pkgs.grim}/bin/grim /home/nik/Pictures/Screenshots/Screenshot-$(date +'%Y-%m-%d_%H-%M-%S.png')";
+              "Print" = "exec ${screenshot} full";
               # take screenshot of selected region
-              "Shift+Print" =
-                "exec ${pkgs.grim}/bin/grim -g \"$(${pkgs.slurp}/bin/slurp)\" /home/nik/Pictures/Screenshots/Screenshot-$(date +'%Y-%m-%d_%H-%M-%S.png')";
+              "Shift+Print" = "exec ${screenshot} region";
               # take screenshot of selected region to clipboard
-              "Control+Print" =
-                "exec ${pkgs.grim}/bin/grim -g \"$(${pkgs.slurp}/bin/slurp)\" - | ${pkgs.wl-clipboard}/bin/wl-copy";
+              "Control+Print" = "exec ${screenshot} clipboard";
               # control volume
               "XF86AudioMute" = "exec ${pkgs.pulseaudio}/bin/pactl set-sink-mute @DEFAULT_SINK@ toggle";
               "XF86AudioRaiseVolume" = "exec ${pkgs.pulseaudio}/bin/pactl set-sink-volume @DEFAULT_SINK@ +5%";
