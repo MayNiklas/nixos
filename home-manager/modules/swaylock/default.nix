@@ -48,7 +48,7 @@ in
 
     wayland.windowManager.sway.config.startup = [
       {
-        command = "${pkgs.swayidle}/bin/swayidle -w timeout 180 '${pkgs.swaylock}/bin/swaylock -fF' timeout 300 '${pkgs.systemd}/bin/systemctl suspend' before-sleep '${pkgs.swaylock}/bin/swaylock -fF'";
+        command = "${pkgs.swayidle}/bin/swayidle -w timeout 240 '${pkgs.swaylock}/bin/swaylock -fF' timeout 300 '${pkgs.systemd}/bin/systemctl suspend' before-sleep '${pkgs.swaylock}/bin/swaylock -fF'";
       }
     ];
 
