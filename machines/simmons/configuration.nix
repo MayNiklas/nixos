@@ -142,7 +142,7 @@
 
   lollypops.deployment = {
     local-evaluation = false;
-    ssh = { user = "root"; host = "192.168.20.10"; };
+    ssh = { user = "root"; host = "git.lounge.rocks"; };
   };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
